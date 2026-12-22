@@ -6,16 +6,13 @@ let ntfyTopic=SS.get('ntfy')||'job-hunter-767047b95cdf'; /* موضوع تطبي�
 
 const say=(t,e)=>{const m=$('msg');m.textContent=t;m.className=e?'err':''};
 
-/* إرسال تنبيه إلى تطبيق ntfy (يعمل من المتصفح مباشرة — بلا سيرفر) */
-async function ntfy(title,message,tags){
-  if(!ntfyTopic)return false;
+/* إرسال تنبيه إلى تطبيق ntfy — عبر سحابة GitHub
+   (ntfy.sh حجبت النشر المباشر من المتصفحات: 403 origin=ntlb) */
+async function ntfy(title,message){
+  if(!token||!ntfyTopic)return false;
   try{
-    const x=await fetch('https://ntfy.sh/'+encodeURIComponent(ntfyTopic),{
-      method:'PUT',
-      body:JSON.stringify({topic:ntfyTopic,title,message,tags:tags||'bell',priority:3}),
-      headers:{'Content-Type':'application/json'}
-    });
-    return x.ok;
+    await gh(repo2,'/actions/workflows/notify.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'master',inputs:{title:String(title).slice(0,120),message:String(message).slice(0,900)}})});
+    return true;
   }catch(e){return false}
 }
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('ar-EG')},1000);

@@ -104,12 +104,12 @@ async function pollJobs(){
 }
 setInterval(pollJobs,180000); /* كل 3 دقايق والمصفحة مفتوحة */
 $('notifyBtn').onclick=async()=>{
-  const sent=await ntfy('غرفة التحكم 🔔','اتربطت بالتطبيق بنجاح — هتوصلك تنبيهات الشغلانات هنا','white_check_mark');
-  if(!('Notification' in window)){say(sent?'ntfy شغّال 🔔 (تنبيه تجريبي وصلك) — المتصفح لا يدعم الإشعارات المحلية':'تعذّر الوصول لـ ntfy',!sent);return}
+  const sent=await ntfy('غرفة التحكم 🔔','اتربطت بالتطبيق بنجاح — تنبيهات الشغلانات هتوصل هنا');
+  if(!('Notification' in window)){say(sent?'تم إرسال التنبيه التجريبي إلى ntfy ⏳ (ثواني ويصلك) — المتصفح لا يدعم الإشعارات المحلية':'تعذّر إرسال التنبيه',!sent);return}
   let p=Notification.permission;
   if(p==='default')p=await Notification.requestPermission();
-  if(p==='granted')say('التنبيهات اتفعلت: ntfy 🔔 + المتصفح — تنبيه تجريبي اتبعت');
-  else say(sent?'ntfy شغّال 🔔 (تنبيه تجريبي وصلك) — وفعّل إشعارات المتصفح من إعداداته':'تعذّر الوصول لـ ntfy',!sent);
+  if(p==='granted')say('التنبيهات اتفعلت: ntfy 🔔 + المتصفح — التجريبي في الطريق');
+  else say(sent?'تم إرسال التنبيه التجريبي إلى ntfy ⏳ — وفعّل إشعارات المتصفح من إعداداته':'تعذّر إرسال التنبيه',!sent);
 };
 
 /* زر «ابدأ صيد جديد» ← يكتب طلبًا في الريبو ← مراقب الكرون يشغّل الصيّاد */
