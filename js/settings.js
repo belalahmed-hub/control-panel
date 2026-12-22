@@ -1,9 +1,10 @@
 /* settings.js — الإعدادات: التوكن والريبوهات */
-$('repo').value=repo;$('repo2').value=repo2;$('tok').value=token;
+$('repo').value=repo;$('repo2').value=repo2;$('tok').value=token;$('ntfy').value=ntfyTopic;
 
 $('save').onclick=()=>{
   token=$('tok').value.trim();repo=$('repo').value.trim()||repo;repo2=$('repo2').value.trim()||repo2;
-  const ok=SS.set('tok',token)&&SS.set('repo',repo)&&SS.set('repo2',repo2);
+  ntfyTopic=$('ntfy').value.trim()||ntfyTopic;
+  const ok=SS.set('tok',token)&&SS.set('repo',repo)&&SS.set('repo2',repo2)&&SS.set('ntfy',ntfyTopic);
   say(ok?'اتحفظ في هذه الجلسة':'المتصفح منع الحفظ',!ok);
   if(ok&&token)dash().catch(e=>say(e.message,1));
 };

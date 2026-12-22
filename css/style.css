@@ -171,6 +171,18 @@ details summary{cursor:pointer;color:var(--mu);font-size:14px;padding:6px 0}
 details[open] summary{color:var(--cy)}
 details .mu{font-size:13px}
 
+/* ===== جوال: الجداول تتحوّل كارتات ===== */
+@media(max-width:899px){
+  .tbl{overflow-x:visible}
+  .tbl table{min-width:0;display:block}
+  .tbl thead{display:none}
+  .tbl tr{display:block;border:1px solid var(--line);border-radius:10px;margin:10px 0;background:var(--panel2);overflow:hidden}
+  .tbl td{display:block;border:0;border-bottom:1px solid var(--line);padding:8px 12px}
+  .tbl tr td:last-child{border-bottom:0}
+  .tbl td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mu);margin-bottom:2px}
+  .tbl td:not([data-l])::before{content:none}
+}
+
 /* ===== سطح المكتب ===== */
 @media(min-width:900px){
   body{padding-bottom:0}

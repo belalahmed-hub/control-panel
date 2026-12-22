@@ -1,4 +1,4 @@
-/* jobs.js — الشغلانات: حيّة من GitHub + كل أقسام الإعلان + زر الصيد */
+/* jobs.js — الشغلانات: حيّة من GitHub + كل أقسام الإعلان + زر الصيد + إشعارات جديدة */
 let jobs=[],sentMap=new Map(),track={};
 const arr=v=>Array.isArray(v)?v.filter(Boolean).join(' · '):(v||'غير مذكور');
 const STATE={interested:['مهتم','b-run'],applied:['مُقدَّم','b-ok'],closed:['مقفول','b-err'],rejected:['مرفوض','b-err']};
@@ -6,11 +6,18 @@ function stateBadge(id){const s=track[id]&&track[id].state;if(!s)return null;con
 
 async function loadJobs(){
   say('بيقرأ الشغلانات من GitHub...');
-  jobs=JSON.parse(await gh(repo2,'/contents/data/jobs.json',{},true))||[];
+  /* كل الملفات مع بعض (متوازية) */
+  const [jt,sl,tk,lc]=await Promise.all([
+    gh(repo2,'/contents/data/jobs.json',{},true),
+    gh(repo2,'/contents/data/sent_log.json',{},true).catch(()=>null),
+    gh(repo2,'/contents/data/tracking.json',{},true).catch(()=>null),
+    gh(repo2,'/commits?path=data/jobs.json&per_page=1').catch(()=>null)
+  ]);
+  jobs=JSON.parse(jt)||[];
   if(!Array.isArray(jobs))jobs=[];
-  try{const s=JSON.parse(await gh(repo2,'/contents/data/sent_log.json',{},true));sentMap=new Map(s.map(x=>[x.url,x]))}catch(e){}
-  try{track=JSON.parse(await gh(repo2,'/contents/data/tracking.json',{},true))}catch(e){}
-  try{const c=await gh(repo2,'/commits?path=data/jobs.json&per_page=1');$('jLast').textContent=c[0]?ago(c[0].commit.author.date):'مفيش'}catch(e){}
+  try{if(sl){const s=JSON.parse(sl);sentMap=new Map(s.map(x=>[x.url,x]))}}catch(e){}
+  try{if(tk)track=JSON.parse(tk)}catch(e){}
+  try{if(lc&&lc[0])$('jLast').textContent=ago(lc[0].commit.author.date)}catch(e){}
   drawJobs();
   return 'اتحمّل '+jobs.length+' إعلان';
 }
@@ -69,6 +76,42 @@ $('file').onchange=async e=>{
   }catch(err){say('الملف ده مش jobs.json سليم',1)}
 };
 
+/* ===== إشعارات الشغلانات الجديدة ===== */
+function knownJobs(){try{return new Set(JSON.parse(SS.get('knownJobs')||'[]'))}catch(e){return new Set()}}
+function saveKnown(list){SS.set('knownJobs',JSON.stringify(list.map(x=>x.url).filter(Boolean)))}
+function notifyJobs(n){
+  ntfy('شغلانات جديدة ⚡',n+' إعلان جديد وصل لللوحة — افتح قسم الشغلانات','dart');
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  try{new Notification('شغلانات جديدة ⚡',{body:n+' إعلان جديد وصل للوحة — افتح الشغلانات',tag:'jobs-new'})}catch(e){}
+}
+/* فحص صامت: يقارن أحدث القائمة بالمخزّنة ويبلّغ عن الجديد */
+async function pollJobs(){
+  if(!token)return;
+  try{
+    const t=await gh(repo2,'/contents/data/jobs.json',{},true);
+    const list=JSON.parse(t)||[];
+    const known=knownJobs();
+    if(known.size){
+      const fresh=list.filter(x=>x.url&&!known.has(x.url));
+      if(fresh.length){
+        notifyJobs(fresh.length);
+        if(document.querySelector('section#jobs').classList.contains('on'))loadJobs().catch(()=>{});
+        else{const b=document.querySelector('nav [data-t="jobs"] .ic');if(b)b.textContent='🔔'}
+      }
+    }
+    saveKnown(list);
+  }catch(e){}
+}
+setInterval(pollJobs,180000); /* كل 3 دقايق والمصفحة مفتوحة */
+$('notifyBtn').onclick=async()=>{
+  const sent=await ntfy('غرفة التحكم 🔔','اتربطت بالتطبيق بنجاح — هتوصلك تنبيهات الشغلانات هنا','white_check_mark');
+  if(!('Notification' in window)){say(sent?'ntfy شغّال 🔔 (تنبيه تجريبي وصلك) — المتصفح لا يدعم الإشعارات المحلية':'تعذّر الوصول لـ ntfy',!sent);return}
+  let p=Notification.permission;
+  if(p==='default')p=await Notification.requestPermission();
+  if(p==='granted')say('التنبيهات اتفعلت: ntfy 🔔 + المتصفح — تنبيه تجريبي اتبعت');
+  else say(sent?'ntfy شغّال 🔔 (تنبيه تجريبي وصلك) — وفعّل إشعارات المتصفح من إعداداته':'تعذّر الوصول لـ ntfy',!sent);
+};
+
 /* زر «ابدأ صيد جديد» ← يكتب طلبًا في الريبو ← مراقب الكرون يشغّل الصيّاد */
 let huntTimer=null;
 $('huntBtn').onclick=async()=>{
@@ -84,6 +127,7 @@ $('huntBtn').onclick=async()=>{
       try{await gh(repo2,'/contents/data/hunt-request.json')}
       catch(e){
         if(String(e.message).includes('مش موجود')){clearInterval(huntTimer);huntTimer=null;
+          ntfy('انتهى الصيد ⚡','الصيّاد خلص — الإعلانات الجديدة في اللوحة','dart');
           loadJobs().then(t=>say('خلص الصيد ⚡ '+t)).catch(()=>say('خلص الصيد — اضغط حدّث'))}
       }
     },15000);

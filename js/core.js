@@ -2,8 +2,22 @@
 const $=i=>document.getElementById(i);
 const SS={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
 let token=SS.get('tok'),repo=SS.get('repo')||'belalahmed-hub/freelance-research',repo2=SS.get('repo2')||'belalahmed-hub/opencode-config';
+let ntfyTopic=SS.get('ntfy')||'job-hunter-767047b95cdf'; /* موضوع تطبيق ntfy */
 
 const say=(t,e)=>{const m=$('msg');m.textContent=t;m.className=e?'err':''};
+
+/* إرسال تنبيه إلى تطبيق ntfy (يعمل من المتصفح مباشرة — بلا سيرفر) */
+async function ntfy(title,message,tags){
+  if(!ntfyTopic)return false;
+  try{
+    const x=await fetch('https://ntfy.sh/'+encodeURIComponent(ntfyTopic),{
+      method:'PUT',
+      body:JSON.stringify({topic:ntfyTopic,title,message,tags:tags||'bell',priority:3}),
+      headers:{'Content-Type':'application/json'}
+    });
+    return x.ok;
+  }catch(e){return false}
+}
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('ar-EG')},1000);
 
 async function gh(r,path,opt={},raw){

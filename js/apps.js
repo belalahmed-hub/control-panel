@@ -15,16 +15,17 @@ async function loadApps(){
   tb.append(hr);
   for(const x of [...sent].sort((a,b)=>(b.sent_at||'').localeCompare(a.sent_at||''))){
     const tr=el('tr');
-    tr.append(el('td',(x.sent_at||'').slice(0,10),'mono'));
-    const td=el('td');td.append(link(x.url,x.title||x.id||'?'));
+    const c0=el('td',(x.sent_at||'').slice(0,10),'mono');c0.dataset.l='التاريخ';tr.append(c0);
+    const td=el('td');td.dataset.l='الوظيفة';td.append(link(x.url,x.title||x.id||'?'));
     if(x.company)td.append(el('div',x.company,'mu'));
     tr.append(td);
-    tr.append(el('td',x.score!=null?x.score+'/100':'—','mono'));
-    const st=stateBadge(x.id),std=el('td');
+    const c2=el('td',x.score!=null?x.score+'/100':'—','mono');c2.dataset.l='الدرجة';tr.append(c2);
+    const st=stateBadge(x.id),std=el('td');std.dataset.l='الحالة';
     if(st)std.append(st);else std.textContent='—';
     tr.append(std);
     const bi=bids[x.id]&&bids[x.id].history;
-    tr.append(el('td',bi&&bi.length?bi[bi.length-1].n+' مزايد ('+bi[bi.length-1].date.slice(5)+')':'—','mono'));
+    const c4=el('td',bi&&bi.length?bi[bi.length-1].n+' مزايد ('+bi[bi.length-1].date.slice(5)+')':'—','mono');c4.dataset.l='المزايدات';
+    tr.append(c4);
     tb.append(tr);
   }
   $('aList').replaceChildren(tb);
