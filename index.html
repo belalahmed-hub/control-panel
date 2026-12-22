@@ -2,511 +2,163 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07070d">
+<meta name="description" content="غرفة التحكم — لوحة مراقبة الأتمتة وصيد الوظائف وسجل التقديمات">
 <title>غرفة التحكم</title>
-<style>
-:root{
---bg:#07070d;--panel:#0d0d16;--line:#1c1c2e;--line2:#2a2a42;
---cy:#18ffe0;--pu:#b366ff;--tx:#e9e9f5;--mu:#8a8aa3;
---ok:#3ddc84;--warn:#ffb020;--err:#ff4d6a;
---mono:"DejaVu Sans Mono",monospace;--kufi:"Noto Kufi Arabic",Tahoma,sans-serif;
-color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.75 var(--kufi)}
-h1{font-size:22px;margin:0;letter-spacing:-.5px}
-h2{font-size:15px;margin:26px 0 10px;color:var(--mu);font-weight:normal}
-h2::before{content:"— ";color:var(--cy)}
-a{color:var(--pu)}
-button,input,select{font:inherit;border-radius:6px;border:1px solid var(--line2);background:var(--panel);color:var(--tx);padding:10px 14px;min-height:48px}
-button{cursor:pointer;transition:border-color .15s}
-button:hover{border-color:var(--cy)}
-button:active{transform:translateY(1px)}
-button:disabled{opacity:.45;cursor:wait}
-button.main{background:var(--cy);border-color:var(--cy);color:#04140f;font-weight:bold}
-button.main:hover{filter:brightness(1.1)}
-input,select{width:100%;margin-bottom:10px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-:focus-visible{outline:2px solid var(--pu);outline-offset:2px}
-#msg{min-height:28px;font-size:14px;color:var(--cy);padding:2px 0}
-#msg.err{color:var(--err)}
-section{display:none;padding-bottom:40px}
-section.on{display:block}
-.mu{color:var(--mu)}
-.mono{font-family:var(--mono);font-size:13px}
-
-/* ===== الشريط الحي (العنصر المميّز) ===== */
-.ribbon{border:1px solid var(--line2);background:linear-gradient(180deg,#0f0f1a,#0a0a12);padding:0;margin:16px 0 4px;overflow:hidden}
-.ribbon-top{display:flex;align-items:center;gap:14px;padding:16px 18px 10px;flex-wrap:wrap}
-.pulse{width:10px;height:10px;border-radius:50%;background:var(--mu);flex:none}
-.pulse.ok{background:var(--ok);box-shadow:0 0 12px var(--ok);animation:beat 2s infinite}
-.pulse.err{background:var(--err);box-shadow:0 0 12px var(--err)}
-.pulse.run{background:var(--warn);box-shadow:0 0 12px var(--warn);animation:beat 1s infinite}
-@keyframes beat{50%{opacity:.35}}
-@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
-.ribbon-state{font-size:20px;font-weight:bold}
-.ribbon-sub{color:var(--mu);font-size:13px}
-.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line)}
-.meter{padding:12px 18px;border-inline-start:1px solid var(--line)}
-.meter:first-child{border-inline-start:0}
-.meter .k{font-size:12px;color:var(--mu)}
-.meter .v{font-family:var(--mono);font-size:17px;margin-top:2px}
-.meter .v small{font-size:11px;color:var(--mu)}
-
-/* ===== التنقل ===== */
-header{display:flex;align-items:baseline;gap:16px;padding:20px 20px 0;flex-wrap:wrap}
-nav{display:flex;gap:2px;margin-top:14px;border-bottom:1px solid var(--line);padding:0 20px;overflow-x:auto}
-nav button{border:0;background:none;color:var(--mu);min-height:44px;border-radius:0;padding:10px 16px;white-space:nowrap;font-size:14px}
-nav button:hover{color:var(--tx);border:0}
-nav button.on{color:var(--cy);box-shadow:inset 0 -2px 0 var(--cy)}
-.wrap{padding:8px 20px 0;max-width:1200px}
-
-/* ===== جداول وقوائم ===== */
-table{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line)}
-th,td{text-align:right;padding:11px 14px;border-bottom:1px solid var(--line)}
-th{color:var(--mu);font-weight:normal;font-size:12px;background:#0a0a12}
-tr:last-child td{border-bottom:0}
-tr:hover td{background:#0e0e18}
-.item{border-bottom:1px solid var(--line);padding:12px 2px;overflow-wrap:anywhere}
-.item:last-child{border-bottom:0}
-.badge{display:inline-block;padding:1px 9px;border-radius:3px;font-family:var(--mono);font-size:12px;border:1px solid}
-.b-ok{color:var(--ok);border-color:var(--ok)}
-.b-err{color:var(--err);border-color:var(--err)}
-.b-run{color:var(--warn);border-color:var(--warn)}
-.b-idle{color:var(--mu);border-color:var(--line2)}
-iframe{width:100%;height:72vh;border:1px solid var(--line2);background:#000}
-.skel{background:linear-gradient(90deg,#0f0f1a,#16162a,#0f0f1a);background-size:200% 100%;animation:sk 1.3s infinite;border-radius:4px;height:16px;margin:10px 0}
-@keyframes sk{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){.skel{animation:none}}
-.btn-a{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:6px;padding:10px 14px;min-height:48px;color:var(--tx);text-decoration:none;background:var(--panel);cursor:pointer;transition:border-color .15s}
-.btn-a:hover{border-color:var(--cy)}
-details summary{cursor:pointer;color:var(--mu);font-size:14px;padding:6px 0}
-details[open] summary{color:var(--cy)}
-
-/* ===== موبايل: قايمة سفلية ===== */
-nav{position:fixed;bottom:0;inset-inline:0;background:var(--panel);border-top:1px solid var(--line2);border-bottom:0;z-index:5;padding-bottom:env(safe-area-inset-bottom);margin-top:0}
-body{padding-bottom:76px}
-@media(min-width:900px){
-body{padding-bottom:0}
-header{padding:26px 30px 0}
-nav{position:sticky;top:0;margin-top:16px;padding:0 30px;border-bottom:1px solid var(--line);background:var(--bg)}
-nav button.on{box-shadow:inset 0 -2px 0 var(--cy)}
-.wrap{padding:10px 30px 0}
-.ribbon{margin-top:18px}
-}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2307070d'/%3E%3Cpath d='M16 6l8 10-8 10-8-10z' fill='%2318ffe0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-<h1>غرفة التحكم</h1>
-<span class="ribbon-sub mono" id="clock"></span>
+<div class="chrome">
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◆</span>
+    <h1>غرفة التحكم</h1>
+  </div>
+  <span id="clock" class="mono mu"></span>
 </header>
-<nav>
-<button data-t="dash" class="on">الرئيسية</button>
-<button data-t="wf">الأتمتة</button>
-<button data-t="sites">المنصات</button>
-<button data-t="jobs">الشغلانات</button>
-<button data-t="apps">التقديمات</button>
-<button data-t="cv">السيرة الذاتية</button>
-<button data-t="rep">التقرير</button>
-<button data-t="set">الإعدادات</button>
+
+<nav class="tabs" aria-label="أقسام اللوحة">
+  <button data-t="dash" class="on"><span class="ic" aria-hidden="true">🏠</span><span class="lb">الرئيسية</span></button>
+  <button data-t="wf"><span class="ic" aria-hidden="true">⚙️</span><span class="lb">الأتمتة</span></button>
+  <button data-t="sites"><span class="ic" aria-hidden="true">🌐</span><span class="lb">المنصات</span></button>
+  <button data-t="jobs"><span class="ic" aria-hidden="true">🪝</span><span class="lb">الشغلانات</span></button>
+  <button data-t="apps"><span class="ic" aria-hidden="true">📨</span><span class="lb">التقديمات</span></button>
+  <button data-t="cv"><span class="ic" aria-hidden="true">📄</span><span class="lb">السيرة</span></button>
+  <button data-t="rep"><span class="ic" aria-hidden="true">📊</span><span class="lb">التقرير</span></button>
+  <button data-t="set"><span class="ic" aria-hidden="true">🔧</span><span class="lb">الإعدادات</span></button>
 </nav>
-<div class="wrap">
+</div>
+
+<main class="wrap">
 <div id="msg" role="status"></div>
 
+<!-- ===== الرئيسية ===== -->
 <section id="dash" class="on">
-<div class="ribbon">
-<div class="ribbon-top">
-<span class="pulse" id="pulse"></span>
-<span class="ribbon-state" id="rState">بانتظار التوكن</span>
-<span class="ribbon-sub" id="rSub">ادخل التوكن من الإعدادات لتشغيل اللوحة</span>
-</div>
-<div class="meters">
-<div class="meter"><div class="k">آخر مزامنة</div><div class="v" id="mSync">—</div></div>
-<div class="meter"><div class="k">الأتمتة</div><div class="v" id="mWf">—</div></div>
-<div class="meter"><div class="k">آخر تشغيل</div><div class="v" id="mRun">—</div></div>
-<div class="meter"><div class="k">المنصات</div><div class="v" id="mSites">—</div></div>
-</div>
-</div>
-<div class="row">
-<button class="main" id="refreshAll">حدّث اللوحة</button>
-<button id="syncNow">شغّل فحص المزامنة</button>
-</div>
-<h2>آخر التغييرات على GitHub</h2>
-<div id="commits"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  <div class="ribbon">
+    <div class="ribbon-top">
+      <span class="pulse" id="pulse"></span>
+      <div class="ribbon-txt">
+        <div class="ribbon-state" id="rState">بانتظار التوكن</div>
+        <div class="ribbon-sub" id="rSub">ادخل التوكن من الإعدادات لتشغيل اللوحة</div>
+      </div>
+    </div>
+    <div class="meters">
+      <div class="meter"><div class="k">آخر مزامنة</div><div class="v" id="mSync">—</div></div>
+      <div class="meter"><div class="k">الأتمتة</div><div class="v" id="mWf">—</div></div>
+      <div class="meter"><div class="k">آخر تشغيل</div><div class="v" id="mRun">—</div></div>
+      <div class="meter"><div class="k">المنصات</div><div class="v" id="mSites">—</div></div>
+    </div>
+  </div>
+  <div class="row">
+    <button class="main" id="refreshAll">حدّث اللوحة</button>
+    <button id="syncNow">شغّل فحص المزامنة</button>
+  </div>
+  <h2>آخر التغييرات على GitHub</h2>
+  <div class="card list" id="commits"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
 </section>
 
+<!-- ===== الأتمتة ===== -->
 <section id="wf">
-<div class="row"><button class="main" id="wfLoad">حمّل قوائم الأتمتة</button></div>
-<p class="mu" style="font-size:13px">كل صف = workflow على GitHub. «وقف» يوقف الـ workflow كاملًا (جدول + يدوي) — قيد GitHub.</p>
-<div id="wfList"><div class="skel"></div><div class="skel"></div></div>
-<h2>سجل التشغيلات</h2>
-<div id="runs"><div class="skel"></div><div class="skel"></div></div>
+  <div class="row"><button class="main" id="wfLoad">حمّل قوائم الأتمتة</button></div>
+  <p class="note">كل صف = workflow على GitHub. «وقف» يوقف الـ workflow كاملًا (جدول + يدوي) — قيد GitHub.</p>
+  <div class="card tbl" id="wfList"><div class="skel"></div><div class="skel"></div></div>
+  <h2>سجل التشغيلات</h2>
+  <div class="card list" id="runs"><div class="skel"></div><div class="skel"></div></div>
 </section>
 
+<!-- ===== المنصات ===== -->
 <section id="sites">
-<div class="row">
-<button id="loadS">حمّل المنصات</button>
-<select id="fMode"><option value="">كل الأوضاع</option><option value="auto">آلي</option><option value="manual">يدوي</option></select>
-</div>
-<input id="q" placeholder="دوّر في المنصات" aria-label="بحث">
-<div id="list"></div>
+  <div class="row">
+    <button id="loadS">حمّل المنصات</button>
+    <select id="fMode" aria-label="فلتر الوضع"><option value="">كل الأوضاع</option><option value="auto">آلي</option><option value="manual">يدوي</option></select>
+  </div>
+  <input id="q" placeholder="دوّر في المنصات" aria-label="بحث">
+  <div class="card list" id="list"><div class="skel"></div><div class="skel"></div></div>
 </section>
 
+<!-- ===== الشغلانات ===== -->
 <section id="jobs">
-<div class="row">
-<button class="main" id="jLoad">حمّل من الغيب (GitHub)</button>
-<button id="huntBtn">🪝 ابدأ صيد جديد</button>
-<select id="jF"><option value="">كل الحالات</option><option value="new">جديد</option><option value="sent">مُرسل</option></select>
-</div>
-<input id="jq" placeholder="دوّر في الشغلانات (عنوان، شركة، وصف…)" aria-label="بحث في الشغلانات">
-<div class="meters" style="border-top:0">
-<div class="meter"><div class="k">الإجمالي</div><div class="v" id="jTot">—</div></div>
-<div class="meter"><div class="k">جديد</div><div class="v" id="jNew">—</div></div>
-<div class="meter"><div class="k">مُرسل</div><div class="v" id="jSent">—</div></div>
-<div class="meter"><div class="k">آخر صيد</div><div class="v" id="jLast">—</div></div>
-</div>
-<p class="mu" style="font-size:13px">الإعلانات بتيجي تلقائيًا من جهازك كل دقيقتين (مزامنة). «ابدأ صيد جديد» بتبعت طلبًا للصيّاد على جهازك — يشتغل خلال 5 دقائق. أو ارفع ملفًا يدويًا:</p>
-<input type="file" id="file" accept=".json">
-<div id="jl"></div>
+  <div class="row">
+    <button class="main" id="jLoad">حمّل من الغيب (GitHub)</button>
+    <button id="huntBtn">🪝 ابدأ صيد جديد</button>
+    <select id="jF" aria-label="فلتر الحالة"><option value="">كل الحالات</option><option value="new">جديد</option><option value="sent">مُرسل</option></select>
+  </div>
+  <input id="jq" placeholder="دوّر في الشغلانات (عنوان، شركة، وصف…)" aria-label="بحث في الشغلانات">
+  <div class="meters">
+    <div class="meter"><div class="k">الإجمالي</div><div class="v" id="jTot">—</div></div>
+    <div class="meter"><div class="k">جديد</div><div class="v" id="jNew">—</div></div>
+    <div class="meter"><div class="k">مُرسل</div><div class="v" id="jSent">—</div></div>
+    <div class="meter"><div class="k">آخر صيد</div><div class="v" id="jLast">—</div></div>
+  </div>
+  <p class="note">الإعلانات بتيجي تلقائيًا من جهازك كل دقيقتين (مزامنة). «ابدأ صيد جديد» بتبعت طلبًا للصيّاد على جهازك — يشتغل خلال 5 دقائق. أو ارفع ملفًا يدويًا:</p>
+  <input type="file" id="file" accept=".json">
+  <div class="card list" id="jl"><div class="skel"></div><div class="skel"></div></div>
 </section>
 
+<!-- ===== التقديمات ===== -->
 <section id="apps">
-<div class="row"><button class="main" id="aLoad">حمّل سجل التقديمات</button></div>
-<div class="meters" style="border-top:0">
-<div class="meter"><div class="k">إجمالي المُرسل</div><div class="v" id="aTot">—</div></div>
-<div class="meter"><div class="k">متوسط الدرجة</div><div class="v" id="aAvg">—</div></div>
-<div class="meter"><div class="k">آخر تقديم</div><div class="v" id="aLast">—</div></div>
-<div class="meter"><div class="k">قيد المتابعة</div><div class="v" id="aTrk">—</div></div>
-</div>
-<div id="aList"><div class="skel"></div><div class="skel"></div></div>
-<h2>السجل المفصّل من الجهاز</h2>
-<div id="aMd"></div>
+  <div class="row"><button class="main" id="aLoad">حمّل سجل التقديمات</button></div>
+  <div class="meters">
+    <div class="meter"><div class="k">إجمالي المُرسل</div><div class="v" id="aTot">—</div></div>
+    <div class="meter"><div class="k">متوسط الدرجة</div><div class="v" id="aAvg">—</div></div>
+    <div class="meter"><div class="k">آخر تقديم</div><div class="v" id="aLast">—</div></div>
+    <div class="meter"><div class="k">قيد المتابعة</div><div class="v" id="aTrk">—</div></div>
+  </div>
+  <div class="card tbl" id="aList"><div class="skel"></div><div class="skel"></div></div>
+  <h2>السجل المفصّل من الجهاز</h2>
+  <div class="card list" id="aMd"><div class="skel"></div></div>
 </section>
 
+<!-- ===== السيرة الذاتية ===== -->
 <section id="cv">
-<div class="row">
-<button class="main" id="cvPrevEn">معاينة الإنجليزي</button>
-<button id="cvPrevAr">معاينة العربي</button>
-<a id="cvDlEn" class="btn-a" download="cv-en.pdf">تحميل الإنجليزي</a>
-<a id="cvDlAr" class="btn-a" download="cv-arabic.pdf">تحميل العربي</a>
-</div>
-<div class="meters" style="border-top:0">
-<div class="meter"><div class="k">سير مخصّصة مولّدة</div><div class="v" id="cvGen">—</div></div>
-<div class="meter"><div class="k">آخر تحديث من الجهاز</div><div class="v" id="cvSync">—</div></div>
-</div>
-<p class="mu" style="font-size:13px">السير بتتنسخ من جهازك للريبو تلقائيًا كل دقيقتين — المعاينة والتحميل هنا من أحدث نسخة.</p>
-<iframe id="cvFrame" title="معاينة السيرة الذاتية"></iframe>
+  <div class="row">
+    <button class="main" id="cvPrevEn">معاينة الإنجليزي</button>
+    <button id="cvPrevAr">معاينة العربي</button>
+    <a id="cvDlEn" class="btn-a" download="cv-en.pdf">تحميل الإنجليزي</a>
+    <a id="cvDlAr" class="btn-a" download="cv-arabic.pdf">تحميل العربي</a>
+  </div>
+  <div class="meters">
+    <div class="meter"><div class="k">سير مخصّصة مولّدة</div><div class="v" id="cvGen">—</div></div>
+    <div class="meter"><div class="k">آخر تحديث من الجهاز</div><div class="v" id="cvSync">—</div></div>
+  </div>
+  <p class="note">السير بتتنسخ من جهازك للريبو تلقائيًا كل دقيقتين — المعاينة والتحميل هنا من أحدث نسخة.</p>
+  <iframe id="cvFrame" title="معاينة السيرة الذاتية"></iframe>
 </section>
 
+<!-- ===== التقرير ===== -->
 <section id="rep">
-<div class="row"><button class="main" id="loadR">افتح آخر تقرير</button></div>
-<iframe id="frame" sandbox="allow-scripts allow-popups" title="التقرير"></iframe>
+  <div class="row"><button class="main" id="loadR">افتح آخر تقرير</button></div>
+  <iframe id="frame" sandbox="allow-scripts allow-popups" title="التقرير"></iframe>
 </section>
 
+<!-- ===== الإعدادات ===== -->
 <section id="set">
-<input id="repo" dir="ltr" aria-label="ريبو البيانات" placeholder="belalahmed-hub/freelance-research">
-<input id="repo2" dir="ltr" aria-label="ريبو المزامنة" placeholder="belalahmed-hub/opencode-config">
-<input id="tok" type="password" dir="ltr" placeholder="GitHub token" aria-label="التوكن">
-<div class="row">
-<button class="main" id="save">احفظ</button>
-<button id="test">اختبر الاتصال</button>
-<button id="forget">امسح التوكن</button>
-</div>
-<p class="mu" style="font-size:13px">التوكن محفوظ على هذا الجهاز فقط (localStorage) — يبقى حتى لو أغلقت التبويب، ويزول بزر «امسح التوكن». صلاحياته: Contents + Actions للريبوهات الاتنين.</p>
+  <label class="fl" for="repo">ريبو البيانات</label>
+  <input id="repo" dir="ltr" placeholder="belalahmed-hub/freelance-research">
+  <label class="fl" for="repo2">ريبو المزامنة</label>
+  <input id="repo2" dir="ltr" placeholder="belalahmed-hub/opencode-config">
+  <label class="fl" for="tok">التوكن</label>
+  <input id="tok" type="password" dir="ltr" placeholder="GitHub token" aria-label="التوكن">
+  <div class="row">
+    <button class="main" id="save">احفظ</button>
+    <button id="test">اختبر الاتصال</button>
+    <button id="forget">امسح التوكن</button>
+  </div>
+  <p class="note">التوكن محفوظ على هذا الجهاز فقط (localStorage) — يبقى حتى لو أغلقت التبويب، ويزول بزر «امسح التوكن». صلاحياته: Contents + Actions للريبوهات الاتنين.</p>
 </section>
-</div>
+</main>
 
-<script>
-const $=i=>document.getElementById(i);
-const SS={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}};
-let token=SS.get('tok'),repo=SS.get('repo')||'belalahmed-hub/freelance-research',repo2=SS.get('repo2')||'belalahmed-hub/opencode-config';
-$('repo').value=repo;$('repo2').value=repo2;$('tok').value=token;
-const say=(t,e)=>{const m=$('msg');m.textContent=t;m.className=e?'err':''};
-setInterval(()=>{$('clock').textContent=new Date().toLocaleString('ar-EG')},1000);
-
-async function gh(r,path,opt={},raw){
-  if(!token)throw Error('حط التوكن من الإعدادات أولًا');
-  const x=await fetch('https://api.github.com/repos/'+r+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
-  if(!x.ok){const w={401:'التوكن غلط أو انتهى',403:'التوكن ناقصه صلاحية',404:'الريبو أو الملف مش موجود',422:'الـ workflow مفيهوش تشغيل يدوي'};throw Error(w[x.status]||'GitHub رد بخطأ '+x.status)}
-  if(raw)return x.text();
-  const t=await x.text();return t?JSON.parse(t):{};
-}
-const act=(id,fn)=>$(id).onclick=async()=>{const b=$(id);b.disabled=true;say('لحظة...');try{say(await fn()||'')}catch(e){say(e.message,1)}finally{b.disabled=false}};
-const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-function link(u,t){if(!/^https?:\/\//i.test(u||''))return el('span','');const a=el('a',t);a.href=u;a.target='_blank';a.rel='noopener noreferrer';return a}
-const B={success:['نجح','b-ok'],failure:['فشل','b-err'],cancelled:['أُلغي','b-idle'],in_progress:['شغال','b-run'],queued:['انتظار','b-run'],action_required:['محتاج تدخّل','b-err']};
-function badge(s){const m=B[s]||[s||'—','b-idle'];return el('span',m[0],'badge '+m[1])}
-function ago(iso){const d=(Date.now()-new Date(iso))/1000;if(d<60)return 'دلوقتي';if(d<3600)return Math.floor(d/60)+' د';if(d<86400)return Math.floor(d/3600)+' س';return Math.floor(d/86400)+' ي'}
-
-/* ===== الشريط الحي + الرئيسية ===== */
-function ribbon(state,cls,sub){$('pulse').className='pulse '+cls;$('rState').textContent=state;$('rSub').textContent=sub}
-async function dash(){
-  if(!token){ribbon('بانتظار التوكن','','ادخل التوكن من الإعدادات لتشغيل اللوحة');return}
-  ribbon('فحص...','run','بيقرأ من GitHub');
-  const c=await gh(repo2,'/commits?per_page=1');
-  const last=c[0];
-  $('mSync').textContent=last?ago(last.commit.author.date):'مفيش';
-  const w=await gh(repo2,'/actions/workflows');
-  const actives=w.workflows.filter(x=>x.state==='active').length;
-  $('mWf').innerHTML=actives+' <small>/ '+w.total_count+' شغّال</small>';
-  const r=await gh(repo,'/actions/workflows');
-  let fr=null;
-  for(const wf of r.workflows){
-    const rr=await gh(repo,'/actions/workflows/'+wf.id+'/runs?per_page=1');
-    const x=rr.workflow_runs[0];
-    if(x&&(!fr||new Date(x.created_at)>new Date(fr.created_at)))fr=x;
-  }
-  $('mRun').textContent=!fr?'مفيش':fr.status!=='completed'?'شغال':(fr.conclusion==='success'?'نجح ✅':fr.conclusion==='failure'?'فشل ❌':fr.conclusion);
-  const db=JSON.parse(await gh(repo,'/contents/sites.json',{},true));
-  $('mSites').textContent=(db.total||(db.sites||[]).length)+'';
-  const ageH=last?(Date.now()-new Date(last.commit.author.date))/36e5:999;
-  if(ageH>6)ribbon('المزامنة واقفة','err','آخر رفع من '+Math.floor(ageH)+' ساعة — افتح اللاب');
-  else ribbon('كل شيء يعمل','ok','المزامنة والأتمتة في مواعيدهما');
-  const cm=await gh(repo2,'/commits?per_page=6');
-  $('commits').replaceChildren(...cm.map(x=>{const d=el('div',null,'item');d.append(el('div',x.commit.message.split('\n')[0]),el('div',ago(x.commit.author.date)+' · '+x.sha.slice(0,7),'mu mono'));return d}));
-}
-act('refreshAll',dash);
-act('syncNow',async()=>{await gh(repo2,'/actions/workflows/sync-health.yml/dispatches',{method:'POST',body:JSON.stringify({ref:'master'})});return 'اتطلب الفحص — حدّث اللوحة بعد شوية'});
-
-/* ===== الأتمتة ===== */
-async function wfTab(){
-  const rows=[];
-  for(const pair of [[repo2,'المزامنة'],[repo,'البيانات']]){
-    const r=pair[0],label=pair[1];
-    const d=await gh(r,'/actions/workflows');
-    for(const w of d.workflows){
-      const rr=await gh(r,'/actions/workflows/'+w.id+'/runs?per_page=1');
-      const last=rr.workflow_runs[0];
-      const tr=el('tr');
-      tr.append(el('td',w.name),el('td',label,'mu'),el('td',w.state==='active'?'شغّال':'واقف'));
-      const td=el('td');
-      if(last){td.append(badge(last.conclusion||last.status),el('div',ago(last.created_at),'mu mono'))}
-      tr.append(td);
-      const td2=el('td');
-      const go=el('button',null);go.textContent='شغّل';go.style.minHeight='36px';go.style.padding='4px 12px';
-      go.onclick=async()=>{go.disabled=true;try{await gh(r,'/actions/workflows/'+w.id+'/dispatches',{method:'POST',body:JSON.stringify({ref:'master'})});say('اتطلب تشغيل: '+w.name)}catch(e){say(e.message,1)}finally{go.disabled=false}};
-      const tg=el('button',w.state==='active'?'وقف':'شغّل');tg.style.minHeight='36px';tg.style.padding='4px 12px';
-      tg.onclick=async()=>{
-        if(w.state==='active'&&tg.dataset.s!=='1'){tg.dataset.s='1';tg.textContent='أكّد';return}
-        tg.disabled=true;
-        try{await gh(r,'/actions/workflows/'+w.id+'/'+(w.state==='active'?'disable':'enable'),{method:'PUT'});say((w.state==='active'?'اتوقف: ':'اتشغّل: ')+w.name);wfTab()}catch(e){say(e.message,1)}finally{tg.disabled=false}};
-      td2.append(go,document.createTextNode(' '),tg);
-      tr.append(td2);
-      rows.push(tr);
-    }
-  }
-  const tb=el('table');
-  const hr=el('tr');['الاسم','الريبو','الحالة','آخر تشغيل','إجراء'].forEach(h=>hr.append(el('th',h)));
-  tb.append(hr,...rows);
-  $('wfList').replaceChildren(tb);
-}
-act('wfLoad',wfTab);
-
-async function runs(){
-  const items=[];
-  for(const r of [repo2,repo]){
-    const d=await gh(r,'/actions/workflows');
-    for(const w of d.workflows){
-      const rr=await gh(r,'/actions/workflows/'+w.id+'/runs?per_page=5');
-      for(const x of rr.workflow_runs)items.push([r,x]);
-    }
-  }
-  items.sort((a,b)=>new Date(b[1].created_at)-new Date(a[1].created_at));
-  $('runs').replaceChildren(...items.slice(0,12).map(([r,x])=>{
-    const d=el('div',null,'item');
-    const hd=el('div');hd.append(badge(x.conclusion||x.status),document.createTextNode(' '+x.name));d.append(hd,el('div',ago(x.created_at)+' · '+r.split('/')[1],'mu mono'),link(x.html_url,'التفاصيل'));
-    return d}));
-}
-
-/* ===== المنصات ===== */
-let sites=[];
-function draw(){
-  const q=$('q').value.toLowerCase(),fm=$('fMode').value;
-  const f=sites.filter(s=>(!fm||s.mode===fm)&&JSON.stringify(s).toLowerCase().includes(q));
-  $('list').replaceChildren(...f.map(s=>{
-    const d=el('details',null,'item');
-    d.append(el('summary',(s.name||s.id||'?')+' — '+(s.mode==='manual'?'يدوي':'آلي')));
-    for(const k of ['country','cat','status','mode_reason'])if(s[k])d.append(el('div',k+': '+s[k],'mu'));
-    const ex=s.fields&&s.fields.experience&&s.fields.experience.value;
-    if(ex)d.append(el('div','الخبرة: '+ex.slice(0,300)+(ex.length>300?'…':''),'mu'));
-    d.append(link(s.url,'افتح المنصة'));
-    return d}));
-  say('عرض '+f.length+' من '+sites.length+' منصة');
-}
-act('loadS',async()=>{const d=JSON.parse(await gh(repo,'/contents/sites.json',{},true));sites=d.sites||d;draw();$('mSites').textContent=sites.length;return 'اتحمّل '+sites.length+' منصة'});
-$('q').oninput=draw;$('fMode').onchange=draw;
-
-/* ===== الشغلانات (حيّة من GitHub + كل أقسام الإعلان) ===== */
-let jobs=[],sentMap=new Map(),track={};
-const arr=v=>Array.isArray(v)?v.filter(Boolean).join(' · '):(v||'غير مذكور');
-const STATE={interested:['مهتم','b-run'],applied:['مُقدَّم','b-ok'],closed:['مقفول','b-err'],rejected:['مرفوض','b-err']};
-function stateBadge(id){const s=track[id]&&track[id].state;if(!s)return null;const m=STATE[s]||[s,'b-idle'];return el('span',m[0],'badge '+m[1])}
-async function loadJobs(){
-  say('بيقرأ الشغلانات من GitHub...');
-  jobs=JSON.parse(await gh(repo2,'/contents/data/jobs.json',{},true))||[];
-  if(!Array.isArray(jobs))jobs=[];
-  try{const s=JSON.parse(await gh(repo2,'/contents/data/sent_log.json',{},true));sentMap=new Map(s.map(x=>[x.url,x]))}catch(e){}
-  try{track=JSON.parse(await gh(repo2,'/contents/data/tracking.json',{},true))}catch(e){}
-  try{const c=await gh(repo2,'/commits?path=data/jobs.json&per_page=1');$('jLast').textContent=c[0]?ago(c[0].commit.author.date):'مفيش'}catch(e){}
-  drawJobs();
-  return 'اتحمّل '+jobs.length+' إعلان';
-}
-function drawJobs(){
-  const q=($('jq').value||'').toLowerCase(),f=$('jF').value;
-  const isSent=x=>sentMap.has(x.url);
-  const vis=jobs.filter(x=>{
-    const s=isSent(x);
-    if(f==='new'&&s)return false;
-    if(f==='sent'&&!s)return false;
-    return !q||JSON.stringify(x).toLowerCase().includes(q);
-  });
-  $('jTot').textContent=jobs.length;
-  $('jSent').textContent=jobs.filter(isSent).length;
-  $('jNew').textContent=jobs.length-jobs.filter(isSent).length;
-  $('jl').replaceChildren(...vis.map(x=>{
-    const d=el('div',null,'item'),s=sentMap.get(x.url);
-    const hd=el('div');hd.style.marginBottom='4px';
-    hd.append(el('strong',x.title||'بدون عنوان'),document.createTextNode('  '));
-    if(s){hd.append(el('span','مُرسل'+(s.score?' · '+s.score+'/100':''),'badge b-ok'),document.createTextNode(' '));const tb=stateBadge(s.id);if(tb)hd.append(tb)}
-    else hd.append(el('span','جديد','badge b-idle'));
-    d.append(hd);
-    d.append(el('div',[x.company,x.location,x.pay,x.posted&&('نُشر '+x.posted)].filter(Boolean).join(' · '),'mu'));
-    if(x.why)d.append(el('div','★ '+x.why));
-    const det=el('div');
-    const SECT=[['الوصف',x.description],['المهام الوظيفية',x.tasks],['المؤهلات والخبرات',x.qualifications],['مرحلة التشغيل والإشراف',x.onboarding],['مميزات العمل',x.benefits],['كيفية التقديم',x.how_to_apply],['المعلومات المطلوبة',x.required_info]];
-    for(const [k,v] of SECT){
-      if(v==null||(Array.isArray(v)&&!v.length)||(v===''))continue;
-      const dt=el('details');dt.append(el('summary',k),el('div',arr(v),'mu'));det.append(dt);
-    }
-    if(x.contact_name||x.contact_email){
-      const dt=el('details');dt.append(el('summary','التواصل'));
-      const c=el('div',null,'mu');
-      if(x.contact_name)c.append(el('div','المسؤول: '+x.contact_name));
-      if(x.contact_email){const a=el('a',x.contact_email);a.href='mailto:'+x.contact_email;c.append(a)}
-      dt.append(c);det.append(dt);
-    }
-    d.append(det);
-    const lk=el('div','row');lk.style.margin='8px 0 0';
-    lk.append(link(x.url,'فتح الإعلان'));
-    if(x.apply_url&&x.apply_url!==x.url)lk.append(link(x.apply_url,'رابط التقديم المباشر'));
-    if(s&&s.url)lk.append(link(s.url,'رسالة المُرسلة'));
-    d.append(lk);
-    return d}));
-  say('عرض '+vis.length+' من '+jobs.length+' إعلان');
-}
-$('jLoad').onclick=()=>{loadJobs().then(t=>say(t)).catch(e=>say(e.message,1))};
-$('jq').oninput=drawJobs;$('jF').onchange=drawJobs;
-$('file').onchange=async e=>{
-  try{
-    const j=JSON.parse(await e.target.files[0].text());
-    jobs=Array.isArray(j)?j:(j.jobs||[]);
-    drawJobs();say('الملف اتفتح — '+jobs.length+' إعلان (من الجهاز مباشرة)');
-  }catch(err){say('الملف ده مش jobs.json سليم',1)}
-};
-/* زر «ابدأ صيد جديد» ← يكتب طلبًا في الريبو ← مراقب الكرون يشغّل الصيّاد */
-let huntTimer=null;
-$('huntBtn').onclick=async()=>{
-  const b=$('huntBtn');b.disabled=true;
-  try{
-    const payload={requested_at:new Date().toISOString(),by:'control-panel'};
-    const body={message:'hunt: request from control panel',content:btoa(JSON.stringify(payload))};
-    try{body.sha=(await gh(repo2,'/contents/data/hunt-request.json')).sha}catch(e){}
-    await gh(repo2,'/contents/data/hunt-request.json',{method:'PUT',body:JSON.stringify(body)});
-    say('اتبعت الطلب ⏳ الصيّاد هيشتغل خلال 5 دقائق — هتابع معاك هنا');
-    if(huntTimer)clearInterval(huntTimer);
-    huntTimer=setInterval(async()=>{
-      try{await gh(repo2,'/contents/data/hunt-request.json')}
-      catch(e){
-        if(String(e.message).includes('مش موجود')){clearInterval(huntTimer);huntTimer=null;
-          loadJobs().then(t=>say('خلص الصيد ⚡ '+t)).catch(()=>say('خلص الصيد — اضغط حدّث'))}
-      }
-    },15000);
-  }catch(e){say(e.message,1)}finally{b.disabled=false}
-};
-
-/* ===== التقديمات ===== */
-async function loadApps(){
-  let sent=[],bids={};
-  try{sent=JSON.parse(await gh(repo2,'/contents/data/sent_log.json',{},true))}catch(e){}
-  try{track=JSON.parse(await gh(repo2,'/contents/data/tracking.json',{},true))}catch(e){}
-  try{bids=JSON.parse(await gh(repo2,'/contents/data/bids.json',{},true))}catch(e){}
-  const n=sent.length;
-  $('aTot').textContent=n;
-  $('aAvg').textContent=n?Math.round(sent.reduce((a,b)=>a+(b.score||0),0)/n):'—';
-  const latest=sent.map(x=>x.sent_at).filter(Boolean).sort().pop();
-  $('aLast').textContent=latest?ago(latest):'—';
-  $('aTrk').textContent=Object.keys(track).length;
-  const tb=el('table'),hr=el('tr');
-  ['التاريخ','الوظيفة','الدرجة','الحالة','المزايدات'].forEach(h=>hr.append(el('th',h)));
-  tb.append(hr);
-  for(const x of [...sent].sort((a,b)=>(b.sent_at||'').localeCompare(a.sent_at||''))){
-    const tr=el('tr');
-    tr.append(el('td',(x.sent_at||'').slice(0,10),'mono'));
-    const td=el('td');td.append(link(x.url,x.title||x.id||'?'));
-    if(x.company)td.append(el('div',x.company,'mu'));
-    tr.append(td);
-    tr.append(el('td',x.score!=null?x.score+'/100':'—','mono'));
-    const st=stateBadge(x.id),std=el('td');
-    if(st)std.append(st);else std.textContent='—';
-    tr.append(std);
-    const bi=bids[x.id]&&bids[x.id].history;
-    tr.append(el('td',bi&&bi.length?bi[bi.length-1].n+' مزايد ('+bi[bi.length-1].date.slice(5)+')':'—','mono'));
-    tb.append(tr);
-  }
-  $('aList').replaceChildren(tb);
-  try{
-    const md=await gh(repo2,'/contents/data/applications.md',{},true);
-    const lines=md.split('\n').filter(l=>l.trim()&&!l.startsWith('#')&&!l.match(/^\|[\s|-]+\|$/));
-    const wrap=el('div',null,'item');
-    if(lines.length)for(const l of lines)wrap.append(el('div',l.replace(/^\||\|$/g,'').split('|').map(s=>s.trim()).join(' — '),'mu'));
-    else wrap.append(el('div','مفيش سجل مفصّل بعد','mu'));
-    $('aMd').replaceChildren(wrap);
-  }catch(e){$('aMd').replaceChildren(el('div','مفيش ملف applications.md','mu'))}
-  return 'اتحمّل '+n+' تقديم';
-}
-$('aLoad').onclick=()=>loadApps().then(t=>say(t)).catch(e=>say(e.message,1));
-
-/* ===== السيرة الذاتية ===== */
-async function cvBlob(name){
-  const x=await fetch('https://api.github.com/repos/'+repo2+'/contents/cv/'+name,{headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github.raw+json'}});
-  if(!x.ok)throw Error('مش لاقي '+name+' في الريبو');
-  return URL.createObjectURL(await x.blob());
-}
-async function loadCv(){
-  const en=await cvBlob('cv.pdf'),ar=await cvBlob('cv-arabic.pdf');
-  $('cvDlEn').href=en;$('cvDlAr').href=ar;
-  $('cvFrame').src=en;
-  try{$('cvGen').textContent=(await gh(repo2,'/contents/data/cv-count.txt',{},true)).trim()||'0'}catch(e){$('cvGen').textContent='—'}
-  try{const c=await gh(repo2,'/commits?path=cv/cv.pdf&per_page=1');$('cvSync').textContent=c[0]?ago(c[0].commit.author.date):'—'}catch(e){}
-  return 'السير جاهزة';
-}
-$('cvPrevEn').onclick=async()=>{try{$('cvFrame').src=await cvBlob('cv.pdf');say('المعاينة: الإنجليزي')}catch(e){say(e.message,1)}};
-$('cvPrevAr').onclick=async()=>{try{$('cvFrame').src=await cvBlob('cv-arabic.pdf');say('المعاينة: العربي')}catch(e){say(e.message,1)}};
-
-/* ===== التقرير ===== */
-act('loadR',async()=>{$('frame').srcdoc=await gh(repo,'/contents/report.html',{},true);return 'التقرير اتفتح'});
-
-/* ===== الإعدادات ===== */
-$('save').onclick=()=>{token=$('tok').value.trim();repo=$('repo').value.trim()||repo;repo2=$('repo2').value.trim()||repo2;
-  const ok=SS.set('tok',token)&&SS.set('repo',repo)&&SS.set('repo2',repo2);
-  say(ok?'اتحفظ في هذه الجلسة':'المتصفح منع الحفظ',!ok);
-  if(ok&&token)dash().catch(e=>say(e.message,1))};
-$('forget').onclick=()=>{token='';$('tok').value='';SS.set('tok','');say('التوكن اتمسح');ribbon('بانتظار التوكن','','ادخل التوكن من الإعدادات')};
-act('test',async()=>{await gh(repo2,'');const w=await gh(repo,'/actions/workflows');return 'الاتصال تمام — '+w.total_count+' workflow'});
-
-/* ===== التنقل ===== */
-function tab(t){
-  document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));
-  document.querySelector('nav [data-t="'+t+'"]').classList.add('on');
-  $(t).classList.add('on');say('');
-  if(t==='dash')dash().catch(e=>say(e.message,1));
-  if(t==='wf'){wfTab().catch(e=>say(e.message,1));runs().catch(()=>{})}
-  if(t==='jobs'&&!jobs.length)loadJobs().catch(e=>say(e.message,1));
-  if(t==='apps')loadApps().catch(e=>say(e.message,1));
-  if(t==='cv')loadCv().catch(e=>say(e.message,1));
-}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-if(token)dash().catch(e=>say(e.message,1));else ribbon('بانتظار التوكن','','ادخل التوكن من الإعدادات لتشغيل اللوحة');
-</script>
+<script src="js/core.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/automation.js"></script>
+<script src="js/sites.js"></script>
+<script src="js/jobs.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/cv.js"></script>
+<script src="js/report.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script>
 </body>
 </html>

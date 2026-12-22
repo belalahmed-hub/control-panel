@@ -1,0 +1,191 @@
+/* ============================================================
+   غرفة التحكم — نظام التصميم (RTL، موبايل أولًا، وضع ليلي)
+   ============================================================ */
+:root{
+  --bg:#07070d;--bg2:#0a0a12;--panel:#0d0d16;--panel2:#111120;
+  --line:#1c1c2e;--line2:#2a2a42;
+  --cy:#18ffe0;--pu:#b366ff;--tx:#e9e9f5;--mu:#8a8aa3;
+  --ok:#3ddc84;--warn:#ffb020;--err:#ff4d6a;
+  --r:14px;--r-sm:10px;
+  --mono:"DejaVu Sans Mono",ui-monospace,monospace;
+  --sans:"Noto Kufi Arabic","IBM Plex Sans Arabic","Tajawal",Tahoma,sans-serif;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100dvh;
+  background:
+    radial-gradient(1100px 480px at 85% -8%,rgba(179,102,255,.09),transparent 60%),
+    radial-gradient(900px 420px at 5% 0%,rgba(24,255,224,.06),transparent 55%),
+    var(--bg);
+  color:var(--tx);font:15px/1.75 var(--sans);
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased
+}
+h1{font-size:19px;margin:0;letter-spacing:-.4px}
+h2{font-size:14px;margin:24px 0 10px;color:var(--mu);font-weight:normal}
+h2::before{content:"— ";color:var(--cy)}
+a{color:var(--pu)}
+img{max-width:100%}
+:focus-visible{outline:2px solid var(--pu);outline-offset:2px}
+.mu{color:var(--mu)}
+.mono{font-family:var(--mono);font-size:13px}
+.note{color:var(--mu);font-size:13px;margin:10px 2px}
+
+/* ===== الشريط العلوي + التنقل (موبايل: سفلي) ===== */
+.chrome{position:sticky;top:0;z-index:6}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:13px 16px;
+  background:rgba(7,7,13,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)
+}
+.brand{display:flex;align-items:center;gap:9px}
+.logo{color:var(--cy);font-size:17px;filter:drop-shadow(0 0 8px rgba(24,255,224,.55))}
+#clock{font-size:12px}
+
+.tabs{
+  position:fixed;bottom:0;inset-inline:0;z-index:7;
+  display:flex;overflow-x:auto;scrollbar-width:none;
+  background:rgba(13,13,22,.97);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line2);
+  padding-bottom:env(safe-area-inset-bottom)
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:1 0 auto;min-width:47px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border:0;background:none;color:var(--mu);
+  padding:9px 4px;min-height:60px;font-size:10px;cursor:pointer;
+  transition:color .15s;position:relative
+}
+.tabs .ic{font-size:18px;line-height:1;filter:grayscale(.6);opacity:.75;transition:.15s}
+.tabs button.on{color:var(--cy)}
+.tabs button.on .ic{filter:none;opacity:1;transform:translateY(-1px)}
+.tabs button.on::before{content:"";position:absolute;top:0;inset-inline:18%;height:2px;background:var(--cy);border-radius:0 0 3px 3px}
+
+.wrap{padding:10px 14px 30px;max-width:1100px;margin:0 auto}
+
+/* ===== الرسائل ===== */
+#msg{min-height:0;font-size:14px;color:var(--cy);padding:6px 2px;transition:.2s}
+#msg:empty{display:none}
+#msg.err{color:var(--err)}
+
+/* ===== الأقسام ===== */
+section{display:none;padding-bottom:36px}
+section.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){section.on{animation:none}*{transition:none!important}}
+
+/* ===== الشريط الحي ===== */
+.ribbon{
+  margin:12px 0 4px;overflow:hidden;border-radius:var(--r);
+  border:1px solid var(--line2);
+  background:linear-gradient(165deg,#13132b 0%,#0a0a12 75%)
+}
+.ribbon-top{display:flex;align-items:center;gap:14px;padding:18px 18px 14px;flex-wrap:wrap}
+.ribbon-txt{min-width:0}
+.ribbon-state{font-size:19px;font-weight:bold}
+.ribbon-sub{color:var(--mu);font-size:13px}
+.pulse{width:11px;height:11px;border-radius:50%;background:var(--mu);flex:none}
+.pulse.ok{background:var(--ok);box-shadow:0 0 12px var(--ok);animation:beat 2s infinite}
+.pulse.err{background:var(--err);box-shadow:0 0 12px var(--err)}
+.pulse.run{background:var(--warn);box-shadow:0 0 12px var(--warn);animation:beat 1s infinite}
+@keyframes beat{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+/* ===== البطاقات والقياسات ===== */
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:6px 14px;margin:12px 0;overflow-x:auto
+}
+.card.list{padding:4px 14px}
+.meters{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  margin:12px 0
+}
+.meter{background:var(--panel);padding:12px 16px}
+.meter .k{font-size:12px;color:var(--mu)}
+.meter .v{font-family:var(--mono);font-size:17px;margin-top:3px}
+.meter .v small{font-size:11px;color:var(--mu)}
+
+/* ===== الأزرار والمدخلات ===== */
+button,input,select{
+  font:inherit;border-radius:var(--r-sm);
+  border:1px solid var(--line2);background:var(--panel);color:var(--tx);
+  padding:10px 14px;min-height:48px
+}
+button{cursor:pointer;transition:border-color .15s,filter .15s}
+button:hover{border-color:var(--cy)}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:wait}
+button.main{
+  background:linear-gradient(135deg,#18ffe0,#43f5c8);border-color:transparent;
+  color:#04140f;font-weight:bold
+}
+button.main:hover{filter:brightness(1.08);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;align-items:center}
+.row button{flex:0 1 auto}
+input,select{width:100%;margin-bottom:10px}
+.fl{display:block;font-size:12px;color:var(--mu);margin:12px 2px 5px}
+.btn-a{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line2);border-radius:var(--r-sm);
+  padding:10px 14px;min-height:48px;color:var(--tx);text-decoration:none;
+  background:var(--panel);cursor:pointer;transition:border-color .15s
+}
+.btn-a:hover{border-color:var(--cy)}
+
+/* ===== الجداول ===== */
+.tbl table,.card table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th,td{text-align:right;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mu);font-weight:normal;font-size:12px;background:var(--bg2)}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#0e0e18}
+
+/* ===== قوائم البنود ===== */
+.item{border-bottom:1px solid var(--line);padding:12px 2px;overflow-wrap:anywhere}
+.item:last-child{border-bottom:0}
+.item .hd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}
+
+/* ===== شارات الحالة ===== */
+.badge{display:inline-block;padding:1px 9px;border-radius:4px;font-family:var(--mono);font-size:12px;border:1px solid;white-space:nowrap}
+.b-ok{color:var(--ok);border-color:var(--ok)}
+.b-err{color:var(--err);border-color:err}
+.b-err{border-color:var(--err)}
+.b-run{color:var(--warn);border-color:var(--warn)}
+.b-idle{color:var(--mu);border-color:var(--line2)}
+
+/* ===== عناصر مساعدة ===== */
+iframe{width:100%;height:72vh;border:1px solid var(--line2);border-radius:var(--r);background:#000}
+.skel{
+  background:linear-gradient(90deg,#0f0f1a,#16162a,#0f0f1a);background-size:200% 100%;
+  animation:sk 1.3s infinite;border-radius:6px;height:16px;margin:12px 0
+}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.skel{animation:none}}
+details summary{cursor:pointer;color:var(--mu);font-size:14px;padding:6px 0}
+details[open] summary{color:var(--cy)}
+details .mu{font-size:13px}
+
+/* ===== سطح المكتب ===== */
+@media(min-width:900px){
+  body{padding-bottom:0}
+  .topbar{padding:16px 30px}
+  h1{font-size:22px}
+  .tabs{
+    position:static;overflow:visible;
+    padding:0 26px;border-top:0;border-bottom:1px solid var(--line);
+    background:transparent;backdrop-filter:none
+  }
+  .tabs button{
+    flex:0 0 auto;flex-direction:row;gap:8px;
+    min-height:46px;padding:10px 15px;font-size:14px;border-radius:0
+  }
+  .tabs button.on::before{inset-inline:8px;top:auto;bottom:0;border-radius:3px 3px 0 0}
+  .wrap{padding:14px 30px 40px}
+  .ribbon-state{font-size:22px}
+}
